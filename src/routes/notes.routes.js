@@ -21,23 +21,20 @@ router.post('/', authMiddleware, (req, res) => {
     });
 });
 
-router.get('/', authMiddleware, (req, res) => {
-    // Implementação para listar todas as notas do usuário autenticado
-    const notes = db.prepare('SELECT * FROM notes WHERE user_id = ?').all(req.user.id);
-    res.status(200).json({ notes });
-});
-
 router.get('/:id', authMiddleware, (req, res) => {
-    const noteId = req.params.id; 
-    const userId = req.user.id;
+    const noteId = req.params.id;
 
-    // Implementação para buscar uma nota específica do usuário autenticado
-    const note = db.prepare('SELECT * FROM notes WHERE id = ? AND user_id = ?').get(noteId, userId);   
-    res.status(200).json({ note });
+    const note = db.prepare(`
+        SELECT * FROM notes WHERE id = ?
+    `).get(noteId);
 
-    if (!note && note.user_id !== userId) {
-        return res.status(404).json({ error: 'Note not found' });
+    if (!note) {
+        return res.status(404).json({
+            error: 'Note not found'
+        });
     }
+
+    return res.status(200).json({ note });
 });
 
 router.put('/:id', authMiddleware, (req, res) => {
