@@ -20,9 +20,6 @@ console.log('Database connected!');
 // Importação das rotas de notas (manuseadas pelo arquivo notes.routes.js)
 const notesRoutes = require('./routes/notes.routes');
 
-// Configuração das rotas de autenticação
-app.use('/auth', authRoutes);
-
 // Configuração do middleware para parsear JSON no corpo das requisições
 app.use('/auth', authRoutes);
 app.use('/notes', notesRoutes);
