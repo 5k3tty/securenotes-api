@@ -4,6 +4,14 @@ const router = express.Router();
 const db = require('../config/database');
 const authMiddleware = require('../middleware/auth.middleware');
 
+function parseNoteId(value) {
+    const id = Number(value);
+
+    return Number.isSafeInteger(id) && id > 0
+        ? id
+        : null;
+}
+
 // POST /notes
 router.post('/', authMiddleware, (req, res) => {
     const { title, content } = req.body;
@@ -28,15 +36,36 @@ router.get('/', authMiddleware, (req, res) => {
 });
 
 router.get('/:id', authMiddleware, (req, res) => {
-    const noteId = req.params.id; 
-    const userId = req.user.id;
+    try {
+        const noteId = parseNoteId(req.params.id);
+        const userId = req.user.id;
 
-    // Implementação para buscar uma nota específica do usuário autenticado
-    const note = db.prepare('SELECT * FROM notes WHERE id = ? AND user_id = ?').get(noteId, userId);   
-    res.status(200).json({ note });
+        if (!noteId) {
+            return res.status(400).json({
+                error: 'Invalid note ID'
+            });
+        }
 
-    if (!note && note.user_id !== userId) {
-        return res.status(404).json({ error: 'Note not found' });
+        const note = db.prepare(`
+            SELECT id, title, content, user_id
+            FROM notes
+            WHERE id = ? AND user_id = ?
+        `).get(noteId, userId);
+
+        if (!note) {
+            return res.status(404).json({
+                error: 'Note not found'
+            });
+        }
+
+        return res.status(200).json({ note });
+
+    } catch (error) {
+        console.error('Get note error:', error);
+
+        return res.status(500).json({
+            error: 'Internal server error'
+        });
     }
 });
 
