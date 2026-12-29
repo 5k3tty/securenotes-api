@@ -1,0 +1,4 @@
+// Arquivo .gitignore para ignorar arquivos e diretórios específicos no controle de versão
+node_modules/
+.env
+*.db

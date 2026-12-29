@@ -8,8 +8,11 @@ Entender como funciona o sistema de dados e coom protege-los e manipular com SQL
 
 ## Tecnologias
 
-Usamos: SQLite, Javascript e Python
+Usamos: SQLite e Node 
 
 ## Status
 
-Em desenvolvimento.
+Em desenvolvimento 
+
+
+-----------------------
